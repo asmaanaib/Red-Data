@@ -37,7 +37,7 @@ Mesures à jour : [resultats_evaluation.md](resultats_evaluation.md).
 | 4. Recherche et classement | Fichiers classés | [Étape 4](etapes/4_recherche_classement.md) |
 | 5. Interface | Outil utilisable à la souris | [Étape 5](etapes/5_interface.md) |
 | 6. Contrôle de cohérence | Anomalies signalées avec preuve | [Étape 6](etapes/6_anomalies.md) |
-| 7. Évaluation | Mesures et échecs | [Résultats](resultats_evaluation.md) |
+| 7. Évaluation | Mesures et échecs | [Étape 7](etapes/7_evaluation.md) |
 
 ## Règles de travail
 
