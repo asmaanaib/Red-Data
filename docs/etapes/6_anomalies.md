@@ -19,7 +19,7 @@ Un modèle de langage peut inventer une erreur, ou en manquer une d'un essai à 
 | Lecture | Ligne OCR sous 80 % de confiance | Aucun cas |
 | Doublons de personne | Même e-mail dans plusieurs documents | Selon les fichiers ajoutés |
 
-Les révisions, l'essai non conforme et la commande en retard proviennent de documents fictifs. Les autres cas viennent des documents de départ.
+Les révisions, l'essai non conforme et la commande en retard proviennent de documents fictifs, tout comme la fiche `metadata (2).json`, volontairement fautive. Les autres cas viennent des documents de départ.
 
 ## Relier une fiche à son document
 

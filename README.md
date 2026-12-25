@@ -4,6 +4,18 @@ Recherche documentaire multi-fichiers et contrôle de cohérence.
 
 Déposez des fichiers, posez une question : l'outil affiche les fichiers les plus pertinents, avec le passage et la page qui le justifient. L'onglet « Anomalies » signale ce qui cloche dans les documents. Tout le traitement est local.
 
+## Aperçu
+
+Captures réalisées avec les documents fictifs du projet.
+
+**Recherche par le sens** : « objet coincé dans la porte de l'ascenseur » trouve le rapport d'une porte bloquée par un caillou.
+
+![Recherche](docs/images/recherche.png)
+
+**Anomalies** : la fiche et le CV ne donnent pas la même adresse e-mail.
+
+![Anomalies](docs/images/anomalies.png)
+
 ## Lancer
 
 Double-cliquez sur `lancer.bat`, ou :
@@ -40,7 +52,7 @@ Résultats mesurés : [docs/resultats_evaluation.md](docs/resultats_evaluation.m
 
 ## Données non publiées
 
-Les documents de départ (`explore/`) et le corpus ne sont pas dans ce dépôt, car ils contiennent des données personnelles. `creer_corpus.py` recrée les 13 documents fictifs. Les questions qui portent sur les documents de départ échouent donc sur une copie neuve, et les tests correspondants sont ignorés.
+Les documents de départ (`explore/`) et le corpus ne sont pas dans ce dépôt, car ils contiennent des données personnelles. `creer_corpus.py` recrée les 13 documents fictifs et une fiche volontairement fautive. Si vous disposez des documents de départ, placez le dossier `explore/` à la racine avant le premier lancement. Les questions qui portent sur les documents de départ échouent donc sur une copie neuve, et les tests correspondants sont ignorés.
 
 ## Polices
 

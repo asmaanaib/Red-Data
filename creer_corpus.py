@@ -4,6 +4,7 @@ Les documents ajoutés sont inventés et portent la mention « Données fictives
 Le script n'écrase jamais un fichier déjà présent dans corpus/.
 """
 import csv
+import json
 import shutil
 from pathlib import Path
 
@@ -153,10 +154,16 @@ def main(destination=None):
                 ["CMD-883", "Tissages Exemple Sud", "Crêpe recyclé noir", "450 m", "En retard", ""]])
 
     # 4. CV (personnes inventées)
-    pdf("cv/cv_fictif_analyste.pdf", "Profil fictif A", "Analyste de données · Rabat", [
+    pdf("cv/cv_fictif_analyste.pdf", "Profil fictif A", "Analyste de données · Rabat · profil.fictif.a@exemple.ma", [
         ("Expériences", "Deux ans dans une compagnie d'assurance. Tableaux de bord Power BI et Tableau, requêtes SQL, nettoyage de données avec pandas. Prévision des sinistres avec scikit-learn."),
         ("Compétences", "SQL, Python, Power BI, Tableau, Excel avancé, statistiques."),
         ("Langues", "Arabe, français, espagnol.")])
+    # fiche volontairement fautive, pour montrer le contrôle de cohérence
+    p = cible("cv/metadata (2).json")
+    if p:
+        p.write_text(json.dumps({"candidate_name": "Profil fictif A", "email": "profil.fictf.a@exemple.ma",
+                                 "experience": None, "confidence": "high", "remarque": MENTION},
+                                ensure_ascii=False, indent=2), encoding="utf-8")
     word("cv/cv_fictif_frontend.docx", "Profil fictif B", [
         ("Profil", "Développeuse d'interfaces web, quatre ans d'expérience à Tanger."),
         ("Expériences", "Refonte d'une boutique en ligne avec React et TypeScript. Accessibilité et tests automatisés avec Cypress."),
