@@ -1,6 +1,8 @@
-# Recherche documentaire multi-fichiers
+# Repère
 
-Déposez des fichiers, posez une question : l'outil affiche les fichiers les plus pertinents, avec le passage et la page qui le justifient. Tout le traitement est local.
+Recherche documentaire multi-fichiers et contrôle de cohérence.
+
+Déposez des fichiers, posez une question : l'outil affiche les fichiers les plus pertinents, avec le passage et la page qui le justifient. L'onglet « Anomalies » signale ce qui cloche dans les documents. Tout le traitement est local.
 
 ## Lancer
 
@@ -22,7 +24,8 @@ Pour la recherche dans les croquis et photos, [Ollama](https://ollama.com) doit 
 1. **Extraction** (`src/extraction.py`) : texte et tableaux ; OCR automatique si la page n'a pas de texte. Les croquis et photos sont décrits en local (`src/vision.py`).
 2. **Indexation** (`src/indexation.py`) : fragments par section, vecteurs MiniLM multilingue, SQLite.
 3. **Recherche** (`src/recherche.py`) : présélection par mots exacts (BM25) et par sens, puis relecture des 12 meilleurs passages par `bge-reranker-v2-m3`.
-4. **Interface** (`app.py`) : Streamlit.
+4. **Anomalies** (`src/anomalies.py`) : règles explicites qui comparent les documents entre eux et avec leurs fiches `metadata.json`.
+5. **Interface** (`app.py`) : Streamlit.
 
 Formats : PDF, DOCX, XLSX, CSV, TXT, JSON, PNG, JPG.
 
@@ -39,11 +42,16 @@ Résultats mesurés : [docs/resultats_evaluation.md](docs/resultats_evaluation.m
 
 Les documents de départ (`explore/`) et le corpus ne sont pas dans ce dépôt, car ils contiennent des données personnelles. `creer_corpus.py` recrée les 13 documents fictifs. Les questions qui portent sur les documents de départ échouent donc sur une copie neuve, et les tests correspondants sont ignorés.
 
+## Polices
+
+Kanit, DM Sans et DM Mono, sous licence SIL Open Font 1.1 (textes dans `static/`).
+
 ## Limites connues
 
 - Les descriptions de croquis et photos sont générées par un petit modèle : à vérifier. Il ne lit pas les cotes. Les images dans les fichiers Word ne sont pas traitées.
 - Les portraits ne sont volontairement pas décrits.
 - L'écriture manuscrite est mal lue.
 - Une recherche prend 2 à 3 s sur un PC portable, à cause de la relecture.
+- Les anomalies couvrent seulement les cas prévus par les règles : aucune alerte ne veut pas dire aucune erreur.
 - Les niveaux « Pertinent » et « À vérifier » sont réglés sur un petit jeu de questions.
 - Les fichiers de `corpus/` dont le nom contient « fictif », le contrat, les pièces, le rapport d'essais et les commandes sont inventés.

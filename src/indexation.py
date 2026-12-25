@@ -9,12 +9,13 @@ from pathlib import Path
 import numpy as np
 
 from . import vision
+from .anomalies import est_fiche
 from .chemins import CORPUS, DONNEES
 from .extraction import ErreurExtraction, extraire
 
 MODELE = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 MAX_TOKENS = 120  # le modèle tronque à 128
-VERSION = 3  # à augmenter si l'extraction, le découpage ou les tables changent : force la réindexation
+VERSION = 4  # à augmenter si l'extraction, le découpage ou les tables changent : force la réindexation
 
 VISUELS = {".pdf", ".png", ".jpg", ".jpeg"}
 
@@ -105,7 +106,7 @@ class Index:
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS fichiers(
                 id INTEGER PRIMARY KEY, nom TEXT UNIQUE, dossier TEXT, type TEXT, empreinte TEXT,
-                methode TEXT, conf_moy REAL, conf_min REAL, erreur TEXT, texte TEXT, sans_vision INTEGER);
+                methode TEXT, conf_moy REAL, conf_min REAL, erreur TEXT, texte TEXT, sans_vision INTEGER, pages TEXT);
             CREATE TABLE IF NOT EXISTS fragments(
                 id INTEGER PRIMARY KEY, fichier_id INTEGER, page INTEGER, section TEXT,
                 entete TEXT, texte TEXT, bboxes TEXT, vecteur BLOB);
@@ -157,7 +158,7 @@ class Index:
                 except (urllib.error.URLError, TimeoutError):  # Ollama arrêté en cours de route : le texte reste utile
                     vu = False
                     pages = extraire(chemin)
-                fragments = decouper(pages, nom)
+                fragments = [] if est_fiche(nom) else decouper(pages, nom)
             except ErreurExtraction as e:
                 erreur = str(e)
         vecteurs = vectoriser([f["entete"] + f["texte"] for f in fragments]) if fragments else []
@@ -167,19 +168,27 @@ class Index:
         with self.db:  # tout ou rien
             self._oublier(nom)
             fid = self.db.execute(
-                "INSERT INTO fichiers(nom,dossier,type,empreinte,methode,conf_moy,conf_min,erreur,texte,sans_vision) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO fichiers(nom,dossier,type,empreinte,methode,conf_moy,conf_min,erreur,texte,sans_vision,pages) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                 (nom, dossier, chemin.suffix.lower().lstrip(".").upper(), empreinte,
-                 " + ".join(sorted({p["methode"] for p in pages})),
+                 "fiche" if est_fiche(nom) else " + ".join(sorted({p["methode"] for p in pages})),
                  sum(confs) / len(confs) if confs else None, min(confs) if confs else None,
-                 erreur, texte, int(self.voir and not vu and Path(nom).suffix.lower() in VISUELS))).lastrowid
+                 erreur, texte, int(self.voir and not vu and Path(nom).suffix.lower() in VISUELS),
+                 json.dumps(pages, ensure_ascii=False))).lastrowid
             self.db.executemany(
                 "INSERT INTO fragments(fichier_id,page,section,entete,texte,bboxes,vecteur) VALUES(?,?,?,?,?,?,?)",
                 [(fid, f["page"], f["section"], f["entete"], f["texte"], json.dumps(f["bboxes"]), v.tobytes())
                  for f, v in zip(fragments, vecteurs)])
 
     def fichiers(self):
-        return [dict(r) for r in self.db.execute("SELECT * FROM fichiers ORDER BY nom")]
+        return [dict(r) for r in self.db.execute(
+            "SELECT id, nom, dossier, type, empreinte, methode, conf_moy, conf_min, erreur, texte, sans_vision "
+            "FROM fichiers ORDER BY nom")]
+
+    def documents(self):
+        """Contenu structuré des fichiers lisibles, pour les contrôles de cohérence."""
+        return [{"nom": r["nom"], "pages": json.loads(r["pages"])} for r in self.db.execute(
+            "SELECT nom, pages FROM fichiers WHERE erreur IS NULL ORDER BY nom")]
 
     def fragments(self):
         lignes = [dict(r) for r in self.db.execute(

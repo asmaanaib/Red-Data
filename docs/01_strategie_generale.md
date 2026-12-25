@@ -7,7 +7,8 @@ Ce guide fixe l'ordre de travail et les priorités. Le détail de chaque étape 
 1. **Le bon fichier, avec sa preuve** : chaque résultat montre le passage et la page.
 2. **Des mesures** : chaque choix technique est justifié par un essai chiffré, échecs compris.
 3. **Des données comprises avant d'être indexées** : les pièges des documents sont identifiés dès le départ.
-4. **Tout en local** : aucun document ne quitte le poste.
+4. **Aller au-delà de la recherche** : signaler ce qui cloche dans les documents, preuve à l'appui.
+5. **Tout en local** : aucun document ne quitte le poste.
 
 ## Ce que les essais ont montré
 
@@ -21,7 +22,7 @@ Un premier essai sur 3 fichiers donnait un score parfait avec une recherche hybr
 | **Hybride + relecture par un second modèle** | **18 / 18** |
 
 - **La relecture fait la différence.** Les vecteurs comparent des résumés ; le relecteur lit la question et le passage ensemble.
-- **Elle coûte du temps** : environ 2,2 s par question, contre moins de 0,1 s sans elle.
+- **Elle coûte du temps** : 2 à 3 s par question, contre moins de 0,1 s sans elle.
 - **Les seuils ont été réglés sur ces questions.** Les questions gardées de côté donnent 4 / 4, mais elles sont trop peu nombreuses pour conclure. Un score parfait sur un si petit corpus ne garantit rien sur de vrais volumes.
 
 Mesures à jour : [resultats_evaluation.md](resultats_evaluation.md).
@@ -35,7 +36,8 @@ Mesures à jour : [resultats_evaluation.md](resultats_evaluation.md).
 | 3. Découpage et indexation | Index rechargeable | [Étape 3](etapes/3_decoupage_indexation.md) |
 | 4. Recherche et classement | Fichiers classés | [Étape 4](etapes/4_recherche_classement.md) |
 | 5. Interface | Outil utilisable à la souris | [Étape 5](etapes/5_interface.md) |
-| 6. Évaluation | Mesures et échecs | [Résultats](resultats_evaluation.md) |
+| 6. Contrôle de cohérence | Anomalies signalées avec preuve | [Étape 6](etapes/6_anomalies.md) |
+| 7. Évaluation | Mesures et échecs | [Résultats](resultats_evaluation.md) |
 
 ## Règles de travail
 
@@ -54,7 +56,9 @@ Mesures à jour : [resultats_evaluation.md](resultats_evaluation.md).
 │   ├── vision.py        croquis et photos
 │   ├── indexation.py    fragments, vecteurs, SQLite
 │   ├── recherche.py     présélection et relecture
+│   ├── anomalies.py     contrôles de cohérence
 │   └── evaluation.py    mesures
+├── static/           polices (licence libre OFL)
 ├── tests/            tests automatiques
 ├── app.py            interface Streamlit
 ├── creer_corpus.py   crée les documents fictifs

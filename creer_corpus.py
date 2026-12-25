@@ -82,9 +82,13 @@ def word(nom, titre, sections):
     d.save(str(p))
 
 
-def main():
+def main(destination=None):
+    global C
+    if destination:
+        C = Path(destination)
     # 1. Documents de départ (le JSON et text.txt du CV sont le même contenu que le PDF : non copiés)
     for source, nom in [("cv/cv.pdf", "cv/cv.pdf"),
+                        ("cv/metadata.json",) * 2,  # fiche : sert aux contrôles, pas à la recherche
                         ("industrie/ASCENSEUR-CORP001.pdf",) * 2, ("textile/TEXTILE-CORP001.pdf",) * 2]:
         source = RACINE / "explore" / source
         if not source.exists():  # non publiés : le reste du corpus est créé quand même

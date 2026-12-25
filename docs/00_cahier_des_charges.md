@@ -6,6 +6,8 @@ Version 1, 25/12/2026. Prototype de démonstration.
 
 L'utilisateur dépose ses fichiers, quel que soit leur domaine, puis pose une question en langage naturel. Le système affiche **les fichiers les plus pertinents, classés, avec le passage qui justifie chaque résultat**.
 
+Il signale aussi les incohérences dans les documents et entre eux, avec leur preuve.
+
 Le résultat attendu est la liste de fichiers. Le système ne rédige pas de réponse à la place de l'utilisateur.
 
 ## 2. Documents de départ
@@ -31,7 +33,7 @@ Trois domaines, trois mises en page : le système doit donc rester **générique
 
 ## 4. Périmètre
 
-**Inclus** : dépôt de fichiers, extraction du texte, indexation, recherche, classement, aperçu du passage source, filtres, recherche dans les croquis et photos, mesure de la qualité.
+**Inclus** : dépôt de fichiers, extraction du texte, indexation, recherche, classement, aperçu du passage source, filtres, recherche dans les croquis et photos, contrôle de cohérence des documents, mesure de la qualité.
 
 **Exclus de cette version** : comptes utilisateurs, déploiement en ligne, entraînement de modèle, réponse rédigée, lecture de cotes sur un croquis.
 
@@ -56,7 +58,8 @@ Priorité **P1** : indispensable à la démonstration. **P2** : si le temps le p
 | F11 | Filtrer par dossier et par type | P2 | Les filtres s'appliquent avant le classement |
 | F12 | Éviter les doublons | P2 | Un fichier déposé deux fois n'est indexé qu'une fois |
 | F13 | Rechercher dans les croquis et photos | P1 | « photo d'un jean bleu » donne la fiche textile ; la description est signalée comme générée |
-| F14 | Ne pas décrire les portraits | P1 | L'apparence d'une personne ne devient jamais un critère de recherche |
+| F14 | Signaler les anomalies | P1 | Chaque signalement montre sa preuve ; les trois anomalies des documents de départ sont trouvées automatiquement |
+| F15 | Ne pas décrire les portraits | P1 | L'apparence d'une personne ne devient jamais un critère de recherche |
 
 ## 6. Exigences non fonctionnelles
 
@@ -99,6 +102,7 @@ Question → Présélection hybride → Relecture des 12 meilleurs passages
 | Mots exacts | BM25 | Indispensable pour les codes et les normes |
 | Relecture | bge-reranker-v2-m3 (int8, local) | Lit la question et le passage ensemble : c'est ce qui fait la qualité du classement |
 | Stockage | SQLite (vecteurs inclus) | Suffisant pour ce volume ; remplaçable par pgvector ou ChromaDB |
+| Anomalies | Règles explicites en Python | Vérifiables et explicables, contrairement à l'avis d'un modèle |
 | Interface | Streamlit | Le chemin le plus court vers une démonstration soignée |
 | Croquis et photos | qwen2.5vl:3b (via Ollama) | Description produite sur le poste, une seule fois par image |
 
@@ -116,4 +120,5 @@ Question → Présélection hybride → Relecture des 12 meilleurs passages
 | Trois fichiers seulement : tout classement paraît bon | Porter le corpus à 15 fichiers ou plus, dont des documents proches entre eux |
 | Texte mal extrait, donc introuvable | Afficher le texte extrait dans l'interface pour contrôle |
 | Description d'image inexacte | Mention « générée par IA, à vérifier » et image source affichée |
+| Fausse alerte dans les anomalies | Une règle sans élément suffisant se tait ; niveaux « Incohérence » et « À vérifier » distincts |
 | Retard | Livrer d'abord les exigences P1 ; ne commencer une P2 que lorsque la démonstration P1 fonctionne |

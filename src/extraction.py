@@ -347,12 +347,16 @@ def _json(chemin):
 
 # ---------------------------------------------------------------- Aperçu
 
-def apercu(chemin, num, bboxes=(), dpi=110):
-    """Image PNG de la page avec les passages surlignés, ou None si non applicable."""
+def apercu(chemin, num, bboxes=(), repere="", entiere=False, dpi=150):
+    """Image PNG de la page, passages surlignés et repère rouge dans la marge.
+
+    Par défaut, seule la bande de page autour des passages est rendue, pour
+    rester lisible. Rend None si le format n'a pas d'aperçu visuel.
+    """
     chemin = Path(chemin)
     if chemin.suffix.lower() not in PDF | IMAGES:
         return None
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFont
     if chemin.suffix.lower() in PDF:
         with pymupdf.open(chemin) as doc:
             image = Image.open(io.BytesIO(doc[num - 1].get_pixmap(dpi=dpi).tobytes("png")))
@@ -363,11 +367,24 @@ def apercu(chemin, num, bboxes=(), dpi=110):
     dessin = ImageDraw.Draw(calque)
     L, H = image.size
     for x0, y0, x1, y1 in bboxes:
-        cadre = (x0 * L - 2, y0 * H - 1, x1 * L + 2, y1 * H + 1)
+        cadre = (x0 * L - 3, y0 * H - 1, x1 * L + 3, y1 * H + 1)
         if y1 - y0 > 0.1:  # image : on l'encadre, pour ne pas fausser ses couleurs
-            dessin.rectangle(cadre, outline=(230, 160, 0, 255), width=4)
+            dessin.rectangle(cadre, outline=(201, 48, 58, 255), width=5)
         else:
             dessin.rectangle(cadre, fill=(255, 205, 40, 95))
+    if bboxes and repere:
+        rayon = L * 0.02
+        x = max(rayon + 4, min(b[0] for b in bboxes) * L - rayon - 10)
+        premier = min(bboxes, key=lambda b: b[1])
+        y = max(rayon + 4, (premier[1] + min(premier[3], premier[1] + 0.03)) / 2 * H)
+        dessin.ellipse((x - rayon, y - rayon, x + rayon, y + rayon), fill=(201, 48, 58, 255))
+        dessin.text((x, y), repere, fill="white", anchor="mm", font=ImageFont.load_default(rayon * 1.25))
+    image = Image.alpha_composite(image, calque).convert("RGB")
+    if bboxes and not entiere:
+        haut, bas = min(b[1] for b in bboxes) - 0.10, max(b[3] for b in bboxes) + 0.10
+        manque = max(0, 0.42 - (bas - haut))
+        haut, bas = max(0, haut - manque / 2), min(1, bas + manque / 2)
+        image = image.crop((0, int(haut * H), L, int(bas * H)))
     sortie = io.BytesIO()
-    Image.alpha_composite(image, calque).convert("RGB").save(sortie, "PNG")
+    image.save(sortie, "PNG")
     return sortie.getvalue()

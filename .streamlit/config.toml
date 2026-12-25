@@ -1,6 +1,7 @@
 [server]
 address = "localhost"
 maxUploadSize = 50
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
@@ -10,7 +11,50 @@ toolbarMode = "minimal"
 
 [theme]
 base = "light"
-primaryColor = "#B3261E"
+primaryColor = "#C9303A"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F4F6"
-textColor = "#1B1C20"
+secondaryBackgroundColor = "#F1F1F5"
+textColor = "#17181C"
+borderColor = "#D5D5DE"
+baseRadius = "4px"
+font = "DM Sans"
+headingFont = "Kanit"
+codeFont = "DM Mono"
+
+[theme.sidebar]
+backgroundColor = "#F7F7FA"
+
+[[theme.fontFaces]]
+family = "DM Sans"
+url = "app/static/dm-sans-latin-400-normal.woff2"
+weight = "400"
+
+[[theme.fontFaces]]
+family = "DM Sans"
+url = "app/static/dm-sans-latin-500-normal.woff2"
+weight = "500"
+
+[[theme.fontFaces]]
+family = "DM Sans"
+url = "app/static/dm-sans-latin-600-normal.woff2"
+weight = "600"
+
+[[theme.fontFaces]]
+family = "Kanit"
+url = "app/static/kanit-latin-500-normal.woff2"
+weight = "500"
+
+[[theme.fontFaces]]
+family = "Kanit"
+url = "app/static/kanit-latin-600-normal.woff2"
+weight = "600"
+
+[[theme.fontFaces]]
+family = "DM Mono"
+url = "app/static/dm-mono-latin-400-normal.woff2"
+weight = "400"
+
+[[theme.fontFaces]]
+family = "DM Mono"
+url = "app/static/dm-mono-latin-500-normal.woff2"
+weight = "500"

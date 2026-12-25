@@ -1,12 +1,15 @@
 """Lancement : python -m unittest discover tests"""
+import json
 import shutil
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 import pymupdf
 
 from src.extraction import _zones_visuelles, extraire
+from src.anomalies import analyser
 from src.chemins import RACINE
 from src.indexation import Index
 from src.recherche import codes, compact, contient_code
@@ -61,6 +64,60 @@ class Codes(unittest.TestCase):
     def test_pas_de_faux_positif(self):
         self.assertFalse(contient_code(compact("ISO 49150"), "iso4915"))
         self.assertFalse(contient_code(compact("Err421"), "err42"))
+
+
+def doc(nom, *lignes):
+    """lignes : (section, texte)"""
+    return {"nom": nom, "pages": [{"page": 1, "methode": "texte", "titre": "", "lignes": [
+        {"section": s, "texte": t, "bbox": [0, 0, 1, .1], "conf": None} for s, t in lignes]}]}
+
+
+class Anomalies(unittest.TestCase):
+    JOUR = date(2026, 12, 25)
+
+    def titres(self, *docs, corpus=Path(".")):
+        return [a["titre"] for a in analyser(list(docs), corpus, self.JOUR)]
+
+    def fiche(self, **champs):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        (tmp / "metadata.json").write_text(json.dumps(champs), encoding="utf-8")
+        cv = doc("cv.txt", ("", "Lina Test"), ("", "lina.test@exemple.ma +212 6 11 22 33 44"),
+                 ("FORMATION", "FORMATION"), ("FORMATION", "Master"))
+        (tmp / "cv.txt").write_text("x")
+        return self.titres(doc("metadata.json"), cv, corpus=tmp)
+
+    def test_fiche_exacte_silencieuse(self):
+        self.assertEqual(self.fiche(name="Lina Test", email="lina.test@exemple.ma",
+                                    mobile="+212 611 2233 44", education_level="Master"), [])
+
+    def test_fiche_fautive(self):
+        t = self.fiche(name="Lina Test", email="lna.test@exemple.ma", mobile="+212 611 2233 45", education_level=None)
+        self.assertEqual(len(t), 3)
+
+    def test_reperes(self):
+        t = [("M", f"{x} | mesure | 3{i} cm") for i, x in enumerate("ABC")]
+        self.assertEqual(self.titres(doc("a", ("", "A"), ("", "B"), *t)), ["Repère C : dans le tableau, pas sur le croquis"])
+        self.assertEqual(self.titres(doc("a", ("", "A"), ("", "B"), ("", "C"), *t)), [])
+        self.assertEqual(self.titres(doc("a", *t)), [], "sans croquis, rien à comparer")
+
+    def test_rapport_et_echeance(self):
+        r = doc("r1", ("", "N° INT-2026-0001"), ("Travaux", "Contact à remplacer."),
+                ("Fin", "Remis en service : Oui"), ("Fin", "Prochain passage : Avant le 20/12/2026"))
+        self.assertEqual(self.titres(r), ["Remis en service avec des points non résolus", "Échéance dépassée sans suite connue"])
+        self.assertEqual(len(self.titres(r, doc("r2", ("Motif", "Suite de INT-2026-0001")))), 1)
+        self.assertEqual(self.titres(doc("r3", ("Fin", "Remis en service : Oui"))), [])
+
+    def test_revisions(self):
+        a = doc("a", ("", "Réf. TX-1 · Rév. A"), ("M", "Bas : Ourlet"))
+        b = doc("b", ("", "Réf. TX-1 · Rév. B"), ("M", "Bas : Coupé"))
+        self.assertEqual(len(self.titres(a, b)), 1)
+        self.assertEqual(self.titres(b), [])
+
+    @unittest.skipUnless(EXPLORE.exists(), "documents de départ absents (non publiés)")
+    def test_fiche_technique_reelle(self):
+        d = {"nom": "t.pdf", "pages": extraire(EXPLORE / "textile/TEXTILE-CORP001.pdf")}
+        self.assertEqual(self.titres(d), ["Repères C et G : dans le tableau, pas sur le croquis"])
 
 
 class Indexation(unittest.TestCase):

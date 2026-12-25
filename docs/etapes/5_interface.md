@@ -4,9 +4,12 @@
 
 ## L'écran
 
+L'écran reprend un code des fiches techniques : un **repère rond rouge** relie chaque résultat à l'endroit exact du document.
+
 - **Colonne de gauche** : dépôt de fichiers, filtres par dossier et par type, nombre de fichiers prêts.
-- **Onglet Recherche** : la question, puis une carte par fichier.
-- **Onglet Contrôle des fichiers** : méthode de lecture, confiance OCR et texte extrait, pour vérifier la qualité des données.
+- **Vue Recherche** : la question, une carte par fichier, et le document source à côté.
+- **Vue Anomalies** : une carte par signalement, avec les documents comparés.
+- **Vue Fichiers** : méthode de lecture, confiance OCR et texte extrait, pour vérifier la qualité des données.
 
 ## La carte de résultat
 
@@ -16,7 +19,7 @@
 | Pertinent / À vérifier | Dire le degré de confiance, sans faux pourcentage |
 | Passage, mots de la question en évidence | Justifier |
 | Trouvé grâce à… | Expliquer : code exact, mots en commun ou sens |
-| Voir la page | Contrôler sur l'original, passage surligné |
+| Voir dans le document | Contrôler sur l'original, passage surligné ; « Page entière » élargit la vue |
 
 Le surlignage repose sur la position de chaque ligne, gardée à l'extraction. Il fonctionne donc aussi sur un scan ou un croquis.
 

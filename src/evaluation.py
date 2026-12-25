@@ -5,7 +5,9 @@ Lancement : python -m src.evaluation
 import csv
 import time
 
-from .chemins import RACINE
+import creer_corpus
+
+from .chemins import DONNEES, RACINE
 from .indexation import Index
 from .recherche import Moteur
 
@@ -33,13 +35,15 @@ def taux(lignes, cle):
 
 
 def main():
-    index = Index()
+    # corpus de référence isolé : les fichiers ajoutés par l'utilisateur ne changent pas la mesure
+    creer_corpus.main(DONNEES / "evaluation")
+    index = Index(DONNEES / "evaluation", DONNEES / "evaluation.db")
     index.synchroniser()
     moteur = Moteur(index)
     moteur.chercher("mise en route")  # charge les modèles avant de chronométrer
     with open(RACINE / "questions.csv", encoding="utf-8-sig", newline="") as f:
         questions = list(csv.DictReader(f, delimiter=";"))
-    bons = [f for f in index.fichiers() if not f["erreur"]]
+    bons = [f for f in index.fichiers() if not f["erreur"] and f["methode"] != "fiche"]
     sortie = ["# Résultats de l'évaluation", "",
               f"Corpus : {len(bons)} fichiers, {len(moteur.frag)} fragments. "
               "Généré par `python -m src.evaluation`.", ""]
