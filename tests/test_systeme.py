@@ -134,6 +134,14 @@ class Indexation(unittest.TestCase):
         self.index.synchroniser()
         return {f["nom"]: f["erreur"] for f in self.index.fichiers()}
 
+    def test_copie_deposee_apres_coup(self):
+        (self.corpus / "z").mkdir()
+        (self.corpus / "z/note.txt").write_text("Le chat dort.", encoding="utf-8")
+        self.etats()
+        (self.corpus / "a.txt").write_text("Le chat dort.", encoding="utf-8")  # avant dans l'alphabet
+        self.assertEqual(self.etats(), {"a.txt": "doublon de z/note.txt", "z/note.txt": None})
+        self.assertFalse(self.index.synchroniser())
+
     def test_erreurs_doublons_et_suppression(self):
         (self.corpus / "a.txt").write_text("Le chat dort sur le canapé.", encoding="utf-8")
         (self.corpus / "b.txt").write_text("Le chat dort sur le canapé.", encoding="utf-8")

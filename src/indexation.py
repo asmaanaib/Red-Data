@@ -127,8 +127,12 @@ class Index:
                       for n, p in presents.items()}
         a_faire = [n for n in presents if connus.get(n) != empreintes[n]]
         vues = {}
-        for n in presents:
-            vues.setdefault(empreintes[n], n)  # le premier exemplaire fait foi
+        # l'exemplaire déjà indexé fait foi, sinon le premier par ordre alphabétique
+        deja = {r["nom"] for r in self.db.execute("SELECT nom FROM fichiers WHERE erreur IS NULL")}
+        for n in sorted(presents, key=lambda n: (n not in deja or connus.get(n) != empreintes[n], n)):
+            vues.setdefault(empreintes[n], n)
+        # deux exemplaires indexés à la fois : n'en garder qu'un
+        a_faire += [n for n in presents if n in deja and n not in a_faire and vues[empreintes[n]] != n]
         # un doublon dont l'original a disparu doit être indexé à son tour
         a_faire += [r["nom"] for r in self.db.execute("SELECT nom FROM fichiers WHERE erreur LIKE 'doublon%'")
                     if r["nom"] not in a_faire and vues.get(empreintes[r["nom"]]) == r["nom"]]
