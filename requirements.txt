@@ -1,0 +1,8 @@
+streamlit>=1.40
+pymupdf>=1.24
+rapidocr>=3.0
+onnxruntime
+fastembed>=0.4
+numpy
+python-docx
+openpyxl

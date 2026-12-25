@@ -1,0 +1,28 @@
+question;fichier_attendu;type;usage
+Err42 étage 3;industrie/ASCENSEUR-CORP001.pdf;code;reglage
+ISO 4915;textile/TEXTILE-CORP001.pdf|textile/TEXTILE-FICTIF003.pdf;code;reglage
+EN 81-28;industrie/ASCENSEUR-CORP001.pdf;code;reglage
+PD-1077;industrie/pieces_detachees.xlsx;code;reglage
+rapport INT-2026-1175;industrie/ASCENSEUR-FICTIF003.pdf;code;reglage
+le téléphone de secours ne marche pas;industrie/ASCENSEUR-CORP001.pdf;sens;reglage
+jean large pour femme sans ourlet;textile/TEXTILE-CORP001.pdf;sens;reglage
+candidat qui connaît le RAG et FastAPI;cv/cv.pdf;sens;reglage
+quel est le prix de l'entretien des ascenseurs par an;industrie/contrat_maintenance.docx;sens;reglage
+la teinture déteint quand le tissu est mouillé;textile/rapport_essais_labo.docx;sens;reglage
+personne pour gérer la paie et les impôts;cv/cv_fictif_comptable.txt;sens;reglage
+tissu pas encore livré par le fournisseur;textile/commandes_tissus.csv;sens;reglage
+objet coincé dans la porte de l'ascenseur;industrie/ASCENSEUR-FICTIF003.pdf;sens;reglage
+lift stops between floors;industrie/ASCENSEUR-CORP001.pdf;anglais;reglage
+pleated skirt;textile/TEXTILE-FICTIF002.pdf;anglais;reglage
+web developer with React experience;cv/cv_fictif_frontend.docx|cv/cv.pdf;anglais;reglage
+recette de couscous;;hors_corpus;reglage
+cours de la bourse;;hors_corpus;reglage
+horaires des trains pour Marrakech;;hors_corpus;reglage
+symptômes de la grippe;;hors_corpus;reglage
+TX-JU-0220;textile/TEXTILE-FICTIF002.pdf;code;reserve
+quelqu'un qui sait réparer des élévateurs;cv/cv_fictif_technicien_scan.png;sens;reserve
+combien de temps pour secourir une personne enfermée;industrie/contrat_maintenance.docx;sens;reserve
+men's shirt with long sleeves;textile/TEXTILE-FICTIF003.pdf;anglais;reserve
+meilleur film de l'année;;hors_corpus;reserve
+photo d'un jean bleu clair et foncé;textile/TEXTILE-CORP001.pdf;image;reglage
+croquis d'un pantalon devant et dos avec repères de mesure;textile/TEXTILE-CORP001.pdf;image;reglage
